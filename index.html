@@ -1,83 +1,305 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My CRUD App</title>
-  <style>
-    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
-    form { display: flex; gap: 8px; margin-bottom: 16px; }
-    input[type=text] { flex: 1; padding: 8px; }
-    li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
-    li span { flex: 1; }
-    .done { text-decoration: line-through; color: #888; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จัดการร้านอินเตอร์เน็ต</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#d5dce3;--ok:#0f766e;--okbg:#d9f2ee;--warn:#b45309;--warnbg:#fdeccb;--bad:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#10171d;--card:#18222b;--ink:#e8eef3;--mute:#93a3b2;--line:#2c3a46;--ok:#4fd1c0;--okbg:#12373a;--warn:#f5b04c;--warnbg:#3b2d12;--bad:#f28b8b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai",system-ui,sans-serif;line-height:1.5}
+header.top{max-width:1200px;margin:0 auto;padding:24px 20px 8px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:1.6rem}
+h2{margin:0;font-size:1.1rem}
+.sum{color:var(--mute);font-size:.95rem}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);margin-top:8px}
+nav div{max-width:1200px;margin:0 auto;padding:0 20px;display:flex;gap:4px;overflow-x:auto}
+nav a{padding:12px 14px;color:var(--mute);text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ok)}
+#msg{max-width:1200px;margin:0 auto;padding:8px 20px 0;min-height:2em;font-weight:600;color:var(--ok)}
+#msg.err,#dmsg.err{color:var(--bad)}
+main{max-width:1200px;margin:0 auto;padding:8px 20px 40px;display:grid;gap:20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+section[hidden]{display:none}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input,select,button{font:inherit;color:inherit}
+input,select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);min-width:0}
+button{padding:8px 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-weight:600}
+button.pri{background:var(--ok);border-color:var(--ok);color:#fff}
+@media (prefers-color-scheme:dark){button.pri{color:#06201d}}
+button.stop{color:var(--bad)}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(235px,1fr))}
+.pc{border:1px solid var(--line);border-radius:8px;padding:12px;display:grid;gap:8px;align-content:start}
+.pc.on{border-color:var(--ok);background:var(--okbg)}
+.pc.low{border-color:var(--warn);background:var(--warnbg)}
+.pc header{display:flex;justify-content:space-between;align-items:center}
+.pc h3{margin:0;font-size:1rem}
+.tag{font-size:.8rem;color:var(--mute)}
+.time{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.pc.low .time{color:var(--warn)}
+.pic{aspect-ratio:4/3;border-radius:6px;overflow:hidden}
+.pic svg{width:100%;height:100%;display:block}
+.pay{display:flex;gap:6px}
+.pay input{width:80px;flex:none}
+.pay button{flex:1}
+.m{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.m b{display:block}
+.m small{color:var(--mute)}
+.bal{font-variant-numeric:tabular-nums;font-weight:600;min-width:64px;text-align:right}
+.top{display:flex;gap:6px;align-items:center}
+.top input{width:84px}
+.empty{color:var(--mute);padding:8px 0}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:8px 10px;border-top:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;border-top:0}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin-bottom:12px}
+.fld{display:grid;gap:10px}
+label span{display:block;font-size:.9rem;color:var(--mute);margin-bottom:2px}
+label input{width:100%}
+#dmsg{min-height:1.5em;font-weight:600;margin-top:8px}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+</style>
 </head>
 <body>
-  <h1>รายชื่อสมาชิก</h1>
+<header class="top">
+  <h1>จัดการร้านอินเตอร์เน็ต</h1>
+  <div class="sum">อัตราค่าเช่า 20 บาท / ชั่วโมง · รายได้วันนี้ <b id="income">0</b> บาท</div>
+</header>
+<nav aria-label="เมนูหลัก"><div>
+  <a href="#pc" data-nav="pc">เครื่องในร้าน</a>
+  <a href="#add-member" data-nav="add-member">เพิ่มสมาชิก</a>
+  <a href="#history" data-nav="history">ประวัติการเติมเวลา</a>
+</div></nav>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<main>
+  <section data-page="pc">
+    <div class="head"><h2>เครื่องในร้าน</h2></div>
+    <div class="grid" id="machines"></div>
+  </section>
+
+  <section data-page="pc">
+    <div class="head">
+      <h2>สมาชิกและเติมเวลา</h2>
+      <button class="pri" data-act="openAdd">+ เพิ่มสมาชิก</button>
+    </div>
+    <input id="search" placeholder="ค้นหาชื่อ ชื่อผู้ใช้ หรือเบอร์โทร" style="width:100%;margin-bottom:6px">
+    <div id="members"></div>
+  </section>
+
+  <section data-page="history" hidden>
+    <div class="head"><h2>ประวัติการเติมเวลา</h2></div>
+    <div class="wrap" id="log"></div>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dtitle">
   <form id="addForm">
-    <input type="text" id="title" placeholder="เพิ่มรายการใหม่" required maxlength="200">
-    <button type="submit">เพิ่ม</button>
+    <h2 id="dtitle">เพิ่มสมาชิกใหม่</h2>
+    <div class="fld">
+      <label><span>ชื่อสมาชิก</span><input id="name" autocomplete="off" required></label>
+      <label><span>เบอร์โทร</span><input id="phone" inputmode="tel" autocomplete="off"></label>
+      <label><span>ชื่อผู้ใช้ (user)</span><input id="user" autocomplete="off" autocapitalize="off" required></label>
+      <label><span>รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)</span><input id="pass" type="password" autocomplete="new-password" required></label>
+    </div>
+    <div id="dmsg" role="alert"></div>
+    <div class="acts">
+      <button type="button" data-act="closeAdd">ยกเลิก</button>
+      <button type="submit" class="pri">บันทึกสมาชิก</button>
+    </div>
   </form>
-  <ul id="list"></ul>
+</dialog>
 
-  <script>
-    const list = document.getElementById('list');
+<script>
+/* ===== ข้อมูล =====
+   ตอนนี้เก็บใน localStorage ของเบราว์เซอร์เพื่อทดสอบหน้าเว็บ
+   เมื่อเชื่อมฐานข้อมูลจริง ให้แทนที่ load() และ save() ด้วยการเรียก /api/... */
+const RATE = 20, MACHINES = 8;
+const load = () => {
+  try { const j = JSON.parse(localStorage.getItem("cafe")); if (j) return j; } catch (e) {}
+  return { members: [], topups: [], machines: Array.from({ length: MACHINES }, (_, i) => ({ id: i + 1, memberId: null, startedAt: 0, startSec: 0 })) };
+};
+const save = () => { try { localStorage.setItem("cafe", JSON.stringify(S)); } catch (e) {} };
+let S = load();
 
-    async function load() {
-      const res = await fetch('/api/todos');
-      const todos = await res.json();
-      list.innerHTML = '';
-      for (const t of todos) {
-        const li = document.createElement('li');
-        const cb = document.createElement('input');
-        cb.type = 'checkbox';
-        cb.checked = t.done;
-        cb.onchange = () => update(t.id, t.title, cb.checked);
-        const span = document.createElement('span');
-        span.textContent = t.title;
-        if (t.done) span.className = 'done';
-        const edit = document.createElement('button');
-        edit.textContent = 'แก้ไข';
-        edit.onclick = () => {
-          const n = prompt('แก้ไขข้อความ', t.title);
-          if (n && n.trim()) update(t.id, n.trim(), t.done);
-        };
-        const del = document.createElement('button');
-        del.textContent = 'ลบ';
-        del.onclick = () => remove(t.id);
-        li.append(cb, span, edit, del);
-        list.appendChild(li);
-      }
-    }
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pad = n => String(n).padStart(2, "0");
+const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 3600) + ":" + pad(Math.floor(s % 3600 / 60)) + ":" + pad(s % 60); };
+const dur = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return ((h ? h + " ชม. " : "") + (m || !h ? m + " นาที" : "")).trim(); };
+const machineOf = id => S.machines.find(x => x.memberId === id);
+const liveSec = m => { const mc = machineOf(m.id); return mc ? Math.max(0, mc.startSec - (Date.now() - mc.startedAt) / 1000) : m.sec; };
+const msg = (t, err) => { const e = $($("dlg").open ? "dmsg" : "msg"); e.textContent = t; e.className = err ? "err" : ""; };
 
-    async function update(id, title, done) {
-      await fetch('/api/todos/' + id, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title, done })
-      });
-      load();
-    }
+/* ===== สมาชิก ===== */
+/* เก็บเฉพาะค่าแฮชของรหัสผ่าน ไม่เก็บรหัสผ่านจริง
+   เมื่อเชื่อมฐานข้อมูลจริง ให้แฮชฝั่งเซิร์ฟเวอร์ (bcrypt/argon2) ใน Azure Functions */
+async function hashPw(pw, salt) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + pw));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
 
-    async function remove(id) {
-      await fetch('/api/todos/' + id, { method: 'DELETE' });
-      load();
-    }
+function openAdd() { $("addForm").reset(); $("dmsg").textContent = ""; $("dlg").showModal(); $("name").focus(); }
 
-    document.getElementById('addForm').onsubmit = async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('title');
-      await fetch('/api/todos', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: input.value })
-      });
-      input.value = '';
-      load();
-    };
+async function addMember() {
+  const name = $("name").value.trim(), phone = $("phone").value.trim(),
+        username = $("user").value.trim().toLowerCase(), pw = $("pass").value;
+  if (!name) return msg("กรอกชื่อสมาชิกก่อน", 1);
+  if (!username) return msg("กรอกชื่อผู้ใช้ก่อน", 1);
+  if (S.members.some(m => m.username === username)) return msg("ชื่อผู้ใช้นี้มีคนใช้แล้ว", 1);
+  if (pw.length < 4) return msg("รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร", 1);
+  if (phone && S.members.some(m => m.phone === phone)) return msg("เบอร์โทรนี้เป็นสมาชิกอยู่แล้ว", 1);
+  if (!window.crypto || !crypto.subtle) return msg("ต้องเปิดเว็บผ่าน https เพื่อเข้ารหัสรหัสผ่าน", 1);
+  const salt = crypto.getRandomValues(new Uint32Array(2)).join("");
+  S.members.push({ id: Date.now(), name, phone, username, salt, hash: await hashPw(pw, salt), sec: 0 });
+  save(); $("dlg").close();
+  msg("เพิ่มสมาชิก " + name + " (" + username + ") แล้ว"); render();
+}
 
-    load();
-  </script>
+/* ===== เติมเวลา / เริ่ม / หยุด ===== */
+function topup(memberId, baht, pcId) {
+  const m = S.members.find(x => x.id === memberId), mc = machineOf(memberId);
+  if (!m) return msg("เลือกสมาชิกก่อนเติมเวลา", 1);
+  if (!(baht > 0)) return msg("ใส่จำนวนเงินเป็นบาท", 1);
+  const add = baht / RATE * 3600;
+  if (mc) mc.startSec += add; else m.sec += add;
+  S.topups.unshift({ t: Date.now(), memberId, name: m.name, pc: pcId || (mc ? mc.id : 0), baht, sec: add });
+  S.topups.length = Math.min(S.topups.length, 200);
+  save(); msg("เติมเวลาให้ " + m.name + " " + baht + " บาท (+" + dur(add) + ")"); render();
+}
+
+function pcTopup(pid) {
+  const mc = S.machines.find(x => x.id === pid), sel = document.querySelector('[data-pick="' + pid + '"]');
+  const memberId = mc.memberId || (sel ? Number(sel.value) : 0);
+  topup(memberId, parseFloat(document.querySelector('[data-pcbaht="' + pid + '"]').value), pid);
+}
+
+function startPc(pid) {
+  const id = Number(document.querySelector('[data-pick="' + pid + '"]').value);
+  if (!id) return msg("เลือกสมาชิกก่อนเริ่มใช้งาน", 1);
+  const m = S.members.find(x => x.id === id), mc = S.machines.find(x => x.id === pid);
+  if (m.sec <= 0) return msg(m.name + " ไม่มีเวลาเหลือ เติมเวลาก่อน", 1);
+  mc.memberId = id; mc.startedAt = Date.now(); mc.startSec = m.sec;
+  save(); msg("เครื่อง " + pid + " เริ่มนับเวลาของ " + m.name); render();
+}
+
+function stopPc(pid, auto) {
+  const mc = S.machines.find(x => x.id === pid), m = S.members.find(x => x.id === mc.memberId);
+  if (m) m.sec = liveSec(m);
+  mc.memberId = null; mc.startedAt = 0; mc.startSec = 0;
+  save(); msg(auto ? "เครื่อง " + pid + " หมดเวลาแล้ว" : "หยุดเครื่อง " + pid + " แล้ว", auto); render();
+}
+
+/* ===== ภาพการ์ตูนคอมพิวเตอร์ ===== */
+const pic = mc => {
+  const on = !!mc.memberId, h = (mc.id * 47) % 360;
+  return '<div class="pic" style="background:hsl(' + h + ',65%,86%)"><svg viewBox="0 0 160 120" role="img" aria-label="เครื่อง ' + mc.id + (on ? " กำลังใช้งาน" : " ว่าง") + '">' +
+    '<rect x="38" y="12" width="84" height="62" rx="9" fill="#2b3a47"/>' +
+    '<rect x="45" y="19" width="70" height="48" rx="5" fill="' + (on ? "hsl(" + h + ",80%,62%)" : "#4a5b69") + '"/>' +
+    (on
+      ? '<circle cx="68" cy="39" r="5" fill="#fff"/><circle cx="92" cy="39" r="5" fill="#fff"/><circle cx="69" cy="40" r="2.4" fill="#14202b"/><circle cx="93" cy="40" r="2.4" fill="#14202b"/><path d="M68 52 Q80 63 92 52" fill="none" stroke="#14202b" stroke-width="3" stroke-linecap="round"/>'
+      : '<path d="M63 40 Q68 44 73 40 M87 40 Q92 44 97 40" fill="none" stroke="#c9d3db" stroke-width="3" stroke-linecap="round"/><path d="M74 54 h12" stroke="#c9d3db" stroke-width="3" stroke-linecap="round"/><text x="104" y="30" font-size="11" font-weight="700" fill="#c9d3db">z</text>') +
+    '<rect x="73" y="74" width="14" height="11" fill="#2b3a47"/><rect x="58" y="85" width="44" height="6" rx="3" fill="#2b3a47"/>' +
+    '<rect x="40" y="96" width="80" height="14" rx="5" fill="#fff" stroke="#2b3a47" stroke-width="3"/><path d="M48 103 h64" stroke="#2b3a47" stroke-width="2" stroke-dasharray="4 4"/>' +
+    '</svg></div>';
+};
+
+/* ===== แสดงผล ===== */
+const payRow = pid => '<div class="pay"><input type="number" min="1" step="1" value="20" aria-label="จำนวนเงิน (บาท) เครื่อง ' + pid + '" data-pcbaht="' + pid + '"><button data-act="pcTopup" data-id="' + pid + '">เติมเวลา</button></div>';
+
+function render() {
+  const keep = {};
+  document.querySelectorAll("[data-pick]").forEach(s => keep[s.dataset.pick] = s.value);
+
+  const q = $("search").value.trim().toLowerCase();
+  const list = S.members.filter(m => !q || m.name.toLowerCase().includes(q) || m.phone.includes(q) || (m.username || "").includes(q));
+  $("members").innerHTML = list.length ? list.map(m => {
+    const mc = machineOf(m.id);
+    return '<div class="m"><div><b>' + esc(m.name) + '</b><small>user: ' + esc(m.username || "-") + ' · ' + esc(m.phone || "ไม่มีเบอร์") +
+      (mc ? " · กำลังใช้เครื่อง " + mc.id + " (เวลาเหลือ)" : " · เวลาคงเหลือ") + '</small></div>' +
+      '<div class="top"><span class="bal" data-bal="' + m.id + '">' + fmt(liveSec(m)) + '</span>' +
+      '<input type="number" min="1" step="1" value="20" aria-label="จำนวนเงิน (บาท)" data-baht="' + m.id + '">' +
+      '<button class="pri" data-act="topup" data-id="' + m.id + '">เติมเวลา</button></div></div>';
+  }).join("") : '<div class="empty">' + (S.members.length ? "ไม่พบสมาชิกที่ค้นหา" : 'ยังไม่มีสมาชิก กด "+ เพิ่มสมาชิก" เพื่อเพิ่มคนแรก') + '</div>';
+
+  const free = S.members.filter(m => !machineOf(m.id));
+  $("machines").innerHTML = S.machines.map(mc => {
+    const m = S.members.find(x => x.id === mc.memberId);
+    if (m) return '<div class="pc on" data-pc="' + mc.id + '"><header><h3>เครื่อง ' + mc.id + '</h3><span class="tag">ใช้งานอยู่</span></header>' + pic(mc) +
+      '<div>' + esc(m.name) + '</div><div class="time" data-left="' + mc.id + '">' + fmt(liveSec(m)) + '</div><div class="tag">เวลาเหลือ (ชม.:นาที:วินาที)</div>' +
+      payRow(mc.id) + '<button class="stop" data-act="stop" data-id="' + mc.id + '">หยุดใช้งาน</button></div>';
+    return '<div class="pc"><header><h3>เครื่อง ' + mc.id + '</h3><span class="tag">ว่าง</span></header>' + pic(mc) +
+      '<select data-pick="' + mc.id + '" aria-label="เลือกสมาชิกสำหรับเครื่อง ' + mc.id + '"><option value="">เลือกสมาชิก</option>' +
+      free.map(f => '<option value="' + f.id + '">' + esc(f.name) + " (" + fmt(f.sec) + ")</option>").join("") + '</select>' +
+      payRow(mc.id) + '<button class="pri" data-act="start" data-id="' + mc.id + '">เริ่มใช้งาน</button></div>';
+  }).join("");
+  Object.keys(keep).forEach(k => { const s = document.querySelector('[data-pick="' + k + '"]'); if (s && keep[k]) s.value = keep[k]; });
+
+  $("log").innerHTML = S.topups.length
+    ? '<table><thead><tr><th>วันที่ เวลา</th><th>เครื่อง</th><th>สมาชิก</th><th>จำนวนเงิน</th><th>เวลาที่ได้</th></tr></thead><tbody>' +
+      S.topups.slice(0, 100).map(t => {
+        const d = new Date(t.t);
+        return '<tr><td>' + pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes()) + '</td><td>' +
+          (t.pc ? "เครื่อง " + t.pc : "-") + '</td><td>' + esc(t.name) + '</td><td>' + t.baht + ' บาท</td><td>' + dur(t.sec) + '</td></tr>';
+      }).join("") + '</tbody></table>'
+    : '<div class="empty">ยังไม่มีการเติมเวลา</div>';
+
+  const day = new Date().toDateString();
+  $("income").textContent = S.topups.filter(t => new Date(t.t).toDateString() === day).reduce((a, t) => a + t.baht, 0);
+  tick(true);
+}
+
+function tick(skipEnd) {
+  S.machines.forEach(mc => {
+    if (!mc.memberId) return;
+    const m = S.members.find(x => x.id === mc.memberId), s = liveSec(m);
+    if (s <= 0 && !skipEnd) return stopPc(mc.id, true);
+    const t = document.querySelector('[data-left="' + mc.id + '"]'), card = document.querySelector('[data-pc="' + mc.id + '"]');
+    if (t) t.textContent = fmt(s);
+    if (card) card.classList.toggle("low", s < 300);
+    const b = document.querySelector('[data-bal="' + m.id + '"]'); if (b) b.textContent = fmt(s);
+  });
+}
+
+/* ===== เมนูและการคลิก ===== */
+const PAGES = ["pc", "history"];
+function show(page) {
+  if (!PAGES.includes(page)) page = "pc";
+  document.querySelectorAll("[data-page]").forEach(el => el.hidden = el.dataset.page !== page);
+  document.querySelectorAll("[data-nav]").forEach(a => a.dataset.nav === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+}
+document.querySelector("nav").addEventListener("click", e => {
+  const a = e.target.closest("[data-nav]"); if (!a) return;
+  e.preventDefault();
+  if (a.dataset.nav === "add-member") return openAdd();
+  history.replaceState(null, "", "#" + a.dataset.nav); show(a.dataset.nav); scrollTo(0, 0);
+});
+addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act, id = Number(b.dataset.id);
+  if (a === "openAdd") openAdd();
+  if (a === "closeAdd") $("dlg").close();
+  if (a === "topup") topup(id, parseFloat(document.querySelector('[data-baht="' + id + '"]').value), 0);
+  if (a === "pcTopup") pcTopup(id);
+  if (a === "start") startPc(id);
+  if (a === "stop") stopPc(id);
+});
+$("addForm").addEventListener("submit", e => { e.preventDefault(); addMember(); });
+$("search").addEventListener("input", render);
+setInterval(() => tick(false), 1000);
+show(location.hash.slice(1));
+render();
+</script>
 </body>
 </html>

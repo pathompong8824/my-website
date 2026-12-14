@@ -2,9 +2,82 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My CRUD App</title>
+  <style>
+    body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    input[type=text] { flex: 1; padding: 8px; }
+    li { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+    li span { flex: 1; }
+    .done { text-decoration: line-through; color: #888; }
+  </style>
 </head>
 <body>
-  <h1>สวัสดี Azure Static Web Apps</h1>
+  <h1>Todo List</h1>
+  <form id="addForm">
+    <input type="text" id="title" placeholder="เพิ่มรายการใหม่" required maxlength="200">
+    <button type="submit">เพิ่ม</button>
+  </form>
+  <ul id="list"></ul>
+
+  <script>
+    const list = document.getElementById('list');
+
+    async function load() {
+      const res = await fetch('/api/todos');
+      const todos = await res.json();
+      list.innerHTML = '';
+      for (const t of todos) {
+        const li = document.createElement('li');
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = t.done;
+        cb.onchange = () => update(t.id, t.title, cb.checked);
+        const span = document.createElement('span');
+        span.textContent = t.title;
+        if (t.done) span.className = 'done';
+        const edit = document.createElement('button');
+        edit.textContent = 'แก้ไข';
+        edit.onclick = () => {
+          const n = prompt('แก้ไขข้อความ', t.title);
+          if (n && n.trim()) update(t.id, n.trim(), t.done);
+        };
+        const del = document.createElement('button');
+        del.textContent = 'ลบ';
+        del.onclick = () => remove(t.id);
+        li.append(cb, span, edit, del);
+        list.appendChild(li);
+      }
+    }
+
+    async function update(id, title, done) {
+      await fetch('/api/todos/' + id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, done })
+      });
+      load();
+    }
+
+    async function remove(id) {
+      await fetch('/api/todos/' + id, { method: 'DELETE' });
+      load();
+    }
+
+    document.getElementById('addForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('title');
+      await fetch('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: input.value })
+      });
+      input.value = '';
+      load();
+    };
+
+    load();
+  </script>
 </body>
 </html>
